@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Отправить сообщение{% endblock %}
+
+{% block content %}
+    <h2>✉️ Отправить сообщение</h2>
+
+    <div id="message-container">
+        <div id="success-message" class="alert alert-success d-none"></div>
+        <div id="error-message" class="alert alert-danger d-none"></div>
+    </div>
+
+    <form id="message-form" method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                <div class="invalid-feedback" id="{{ field.name }}-errors">{{ field.errors|join:", " }}</div>
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-success w-100" id="send-btn">✉️ Отправить</button>
+    </form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('message-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const formData = new FormData(form);
+        const sendBtn = document.getElementById('send-btn');
+        const successDiv = document.getElementById('success-message');
+        const errorDiv = document.getElementById('error-message');
+
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        document.querySelectorAll('.invalid-feedback').forEach(el => el.textContent = '');
+        successDiv.classList.add('d-none');
+        errorDiv.classList.add('d-none');
+
+        sendBtn.textContent = '⏳ Отправка...';
+        sendBtn.disabled = true;
+
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                successDiv.textContent = data.message;
+                successDiv.classList.remove('d-none');
+                form.reset();
+            } else {
+                if (data.errors) {
+                    for (const [field, errors] of Object.entries(data.errors)) {
+                        const input = document.querySelector(`[name="${field}"]`);
+                        const errorContainer = document.getElementById(`${field}-errors`);
+                        if (input) input.classList.add('is-invalid');
+                        if (errorContainer) errorContainer.textContent = errors.join(', ');
+                    }
+                }
+                errorDiv.textContent = 'Пожалуйста, исправьте ошибки в форме.';
+                errorDiv.classList.remove('d-none');
+            }
+        })
+        .catch(() => {
+            errorDiv.textContent = 'Произошла ошибка. Попробуйте снова.';
+            errorDiv.classList.remove('d-none');
+        })
+        .finally(() => {
+            sendBtn.textContent = '✉️ Отправить';
+            sendBtn.disabled = false;
+        });
+    });
+</script>
+{% endblock %}

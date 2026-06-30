@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Все сообщения{% endblock %}
+
+{% block content %}
+    <h2>📨 Все сообщения</h2>
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="border-bottom py-3">
+                <p><strong>{{ msg.name }}</strong> ({{ msg.email }})</p>
+                <p>{{ msg.text }}</p>
+                <small class="text-muted">{{ msg.created_at|date:"d.m.Y H:i" }}</small>
+                <span class="badge {% if msg.is_read %}bg-success{% else %}bg-warning{% endif %}">
+                    {% if msg.is_read %}Прочитано{% else %}Новое{% endif %}
+                </span>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-muted">Сообщений пока нет.</p>
+    {% endif %}
+{% endblock %}

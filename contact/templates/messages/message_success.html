@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Сообщение отправлено{% endblock %}
+
+{% block content %}
+    <div class="text-center">
+        <h3>✅ Сообщение успешно отправлено!</h3>
+        <p class="text-muted">Мы ответим вам в ближайшее время.</p>
+        <a href="{% url 'send_message' %}" class="btn btn-primary">✉️ Отправить ещё</a>
+        <a href="{% url 'profile' %}" class="btn btn-secondary">👤 Профиль</a>
+    </div>
+{% endblock %}

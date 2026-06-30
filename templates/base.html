@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Мой проект{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* ===== ОБЩИЕ СТИЛИ ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; min-height: 100vh; padding: 30px 0; display: flex; flex-direction: column; }
+        .container { max-width: 700px; margin: 0 auto; width: 100%; }
+
+        /* ===== НАВИГАЦИЯ ===== */
+        .navbar-custom { background: #1a1a2e !important; border-radius: 12px 12px 0 0; padding: 12px 25px; }
+        .navbar-custom .navbar-brand { color: #fff !important; font-weight: 700; font-size: 22px; }
+        .navbar-custom .navbar-brand:hover { color: #e8ecf1 !important; }
+        .navbar-custom .nav-link { color: #e8ecf1 !important; font-weight: 500; transition: background 0.2s; border-radius: 8px; padding: 8px 16px; }
+        .navbar-custom .nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff !important; }
+
+        /* ===== КАРТОЧКА ===== */
+        .card { border-radius: 0 0 12px 12px; border: none; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); background: #ffffff; }
+        .card-body { padding: 30px; }
+
+        /* ===== ЗАГОЛОВКИ ===== */
+        h2 { font-size: 26px; font-weight: 700; color: #1a1a2e; margin-bottom: 25px; text-align: center; }
+
+        /* ===== ФОРМЫ ===== */
+        .form-label { font-weight: 600; color: #1a1a2e; font-size: 14px; margin-bottom: 5px; }
+        .form-control { border: 2px solid #dce2ea; border-radius: 10px; padding: 12px 16px; font-size: 15px; transition: border-color 0.2s; width: 100%; }
+        .form-control:focus { border-color: #2d4059; box-shadow: 0 0 0 0.25rem rgba(45, 64, 89, 0.2); outline: none; }
+        .invalid-feedback { display: block !important; color: #dc3545; font-size: 13px; margin-top: 4px; }
+
+        /* ===== КНОПКИ ===== */
+        .btn { padding: 12px; font-weight: 600; border-radius: 10px; border: none; font-size: 16px; transition: all 0.2s; cursor: pointer; width: 100%; }
+        .btn-primary { background: #2d4059; color: #fff; }
+        .btn-primary:hover { background: #1a2a3e; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(45, 64, 89, 0.3); }
+        .btn-success { background: #2e7d32; color: #fff; }
+        .btn-success:hover { background: #1b5e20; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3); }
+        .btn-danger { background: #d32f2f; color: #fff; }
+        .btn-danger:hover { background: #b71c1c; }
+
+        /* ===== АЛЕРТЫ ===== */
+        .alert { border-radius: 10px; padding: 14px 20px; margin-top: 15px; border: none; }
+        .alert-success { background: #e8f5e9; color: #1b5e20; }
+        .alert-danger { background: #ffebee; color: #b71c1c; }
+
+        /* ===== ССЫЛКИ ===== */
+        a { color: #2d4059; text-decoration: none; font-weight: 500; }
+        a:hover { color: #1a2a3e; text-decoration: underline; }
+
+        /* ===== ФУТЕР ===== */
+        .footer { background: #1a1a2e; color: #8a8aaa; text-align: center; padding: 15px; border-radius: 0 0 12px 12px; font-size: 14px; margin-top: auto; }
+        .footer p { margin: 0; }
+
+        /* ===== АДАПТИВНОСТЬ ===== */
+        @media (max-width: 576px) {
+            body { padding: 15px 10px; }
+            .container { max-width: 100%; }
+            .card-body { padding: 20px; }
+            h2 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- ===== НАВИГАЦИЯ ===== -->
+        <nav class="navbar navbar-expand-lg navbar-custom">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">📝 Мой проект</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        {% if user.is_authenticated %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:profile' %}">👤 {{ user.username }}</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'contact:send_message' %}">✉️ Написать</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:logout' %}">🚪 Выйти</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:login' %}">🔑 Войти</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'accounts:register' %}">📝 Регистрация</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ===== СООБЩЕНИЯ ===== -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+        <div class="card mb-4">
+            <div class="card-body">
+                {% block content %}
+                <!-- Содержимое страницы -->
+                {% endblock %}
+            </div>
+        </div>
+
+        <!-- ===== ФУТЕР ===== -->
+        <div class="footer">
+            <p>© 2026 Мой проект. Сделано на Django</p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>
